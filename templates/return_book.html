@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}还书{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-bookmark-check text-success"></i> 还书</h2>
+<hr>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card card-modern">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-list"></i> 待归还图书
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">选择借阅记录 <span class="text-danger">*</span></label>
+                        <select class="form-select" name="record_id" required>
+                            <option value="">请选择</option>
+                            {% for record in active_records %}
+                            <option value="{{ record.id }}">
+                                {{ record.user.real_name }} - 《{{ record.book.title }}》
+                                (应还: {{ record.due_date.strftime('%Y-%m-%d') }})
+                                {% if record.due_date < now %}[逾期]{% endif %}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> 确认还书
+                    </button>
+                    <a href="{{ url_for('borrow_list') }}" class="btn btn-secondary">查看记录</a>
+                </form>
+                {% if not active_records %}
+                <p class="text-muted text-center mt-3">暂无未归还的图书</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-modern">
+            <div class="card-header bg-danger text-white">
+                <i class="bi bi-exclamation-triangle"></i> 逾期提醒
+            </div>
+            <div class="card-body">
+                <p>当前逾期记录将在系统中自动标记</p>
+                <p class="text-muted small">罚款计算：逾期天数 × 0.5元/天</p>
+                <a href="{{ url_for('borrow_list') }}?status=overdue" class="btn btn-outline-danger btn-sm">查看逾期记录</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

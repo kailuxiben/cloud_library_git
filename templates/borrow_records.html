@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}借阅记录{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-clock-history text-primary"></i>
+    {% if session.role == 'reader' %}我的借阅记录{% else %}借阅记录{% endif %}
+</h2>
+<hr>
+
+<!-- 筛选 -->
+<form method="GET" class="row g-2 mb-3">
+    <div class="col-md-2">
+        <select class="form-select" name="status" onchange="this.form.submit()">
+            <option value="">全部状态</option>
+            <option value="borrowed" {% if status_filter == 'borrowed' %}selected{% endif %}>借阅中</option>
+            <option value="overdue" {% if status_filter == 'overdue' %}selected{% endif %}>逾期</option>
+            <option value="returned" {% if status_filter == 'returned' %}selected{% endif %}>已归还</option>
+        </select>
+    </div>
+    <div class="col-md-auto">
+        <a href="{{ url_for('borrow_list') }}" class="btn btn-secondary">重置</a>
+    </div>
+</form>
+
+<div class="card card-modern">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern table-hover mb-0">
+                <thead>
+                    <tr>
+                        {% if session.role != 'reader' %}
+                        <th>读者</th>
+                        {% endif %}
+                        <th>图书</th>
+                        <th>借阅日期</th>
+                        <th>应还日期</th>
+                        <th>归还日期</th>
+                        <th>状态</th>
+                        <th>罚款</th>
+                        {% if session.role != 'reader' %}
+                        <th>操作</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                    <tr>
+                        {% if session.role != 'reader' %}
+                        <td>{{ record.user.real_name }}</td>
+                        {% endif %}
+                        <td>{{ record.book.title }}</td>
+                        <td>{{ record.borrow_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ record.due_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ record.return_date.strftime('%Y-%m-%d') if record.return_date else '-' }}</td>
+                        <td>
+                            <span class="badge {% if record.status == 'borrowed' %}bg-warning{% elif record.status == 'overdue' %}bg-danger{% else %}bg-success{% endif %}">
+                                {{ {'borrowed':'借阅中','overdue':'逾期','returned':'已归还'}.get(record.status, record.status) }}
+                            </span>
+                        </td>
+                        <td>{{ '%.2f'|format(record.fine) if record.fine else '0.00' }}</td>
+                        {% if session.role != 'reader' %}
+                        <td>
+                            {% if record.status in ['borrowed', 'overdue'] %}
+                            <button class="btn btn-sm btn-outline-info" onclick="renewBook({{ record.id }})">
+                                <i class="bi bi-arrow-repeat"></i> 续借
+                            </button>
+                            {% endif %}
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="{% if session.role != 'reader' %}8{% else %}7{% endif %}" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox" style="font-size: 2rem; display: block;"></i>
+                            {% if session.role == 'reader' %}
+                            你还没有借阅记录，去图书馆借本书吧！
+                            {% else %}
+                            暂无借阅记录
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- 分页 -->
+{% if pagination.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item"><a class="page-link" href="?page={{ pagination.prev_num }}{% if status_filter %}&status={{ status_filter }}{% endif %}">上一页</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ pagination.page }} / {{ pagination.pages }}</span></li>
+        {% if pagination.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ pagination.next_num }}{% if status_filter %}&status={{ status_filter }}{% endif %}">下一页</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<script>
+function renewBook(recordId) {
+    if (confirm('确认续借30天？')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/renew/${recordId}`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

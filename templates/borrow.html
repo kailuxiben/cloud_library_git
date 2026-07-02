@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}借书{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-bookmark-plus text-primary"></i> 借书</h2>
+<hr>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">选择读者 <span class="text-danger">*</span></label>
+                        <select class="form-select" name="user_id" required>
+                            <option value="">请选择读者</option>
+                            {% for user in users %}
+                            <option value="{{ user.id }}">
+                                {{ user.real_name }} ({{ user.username }}) - 已借 {{ user.borrowed_count }}/{{ user.max_borrow }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">选择图书 <span class="text-danger">*</span></label>
+                        <select class="form-select" name="book_id" required>
+                            <option value="">请选择图书</option>
+                            {% for book in books %}
+                            <option value="{{ book.id }}">
+                                {{ book.title }} ({{ book.author }}) - 可借 {{ book.available_count }}/{{ book.total_count }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">借阅天数</label>
+                        <input type="number" class="form-control" name="days" value="30" min="1" max="90">
+                        <small class="text-muted">默认30天，最长90天</small>
+                    </div>
+                    <button type="submit" class="btn btn-gradient-primary">
+                        <i class="bi bi-check-circle"></i> 确认借书
+                    </button>
+                    <a href="{{ url_for('borrow_list') }}" class="btn btn-secondary">查看记录</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-info-circle"></i> 借阅须知
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li>每位读者最多可借 <strong>5</strong> 本书</li>
+                    <li>借阅期限为 <strong>30天</strong></li>
+                    <li>逾期归还将产生罚款（每天0.5元/本）</li>
+                    <li>可续借 <strong>2</strong> 次，每次延长30天</li>
+                    <li>请确保读者账户状态为<strong>正常</strong></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

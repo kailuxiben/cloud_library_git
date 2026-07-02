@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}图书管理{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-book text-primary"></i> 图书管理</h2>
+    <div>
+        {# 只有管理员和馆员才能操作图书 #}
+        {% if session.role in ['admin', 'librarian'] %}
+        <a href="{{ url_for('book_add') }}" class="btn btn-gradient-primary btn-sm">
+            <i class="bi bi-plus-circle"></i> 添加图书
+        </a>
+        <a href="{{ url_for('book_import') }}" class="btn btn-info btn-sm text-white">
+            <i class="bi bi-upload"></i> 导入
+        </a>
+        <a href="{{ url_for('book_export') }}" class="btn btn-success btn-sm">
+            <i class="bi bi-download"></i> 导出
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card card-modern mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" name="keyword" placeholder="搜索书名/作者/ISBN/出版社" value="{{ keyword }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="category">
+                    <option value="">全部分类</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-auto">
+                <button type="submit" class="btn btn-gradient-primary">
+                    <i class="bi bi-search"></i> 搜索
+                </button>
+                <a href="{{ url_for('book_list') }}" class="btn btn-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card card-modern">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-modern table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>ISBN</th>
+                        <th>书名</th>
+                        <th>作者</th>
+                        <th>分类</th>
+                        <th>总数/可借</th>
+                        <th>借阅次数</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for book in books %}
+                    <tr>
+                        <td><code>{{ book.isbn }}</code></td>
+                        <td class="fw-bold">{{ book.title }}</td>
+                        <td>{{ book.author }}</td>
+                        <td><span class="badge bg-secondary">{{ book.category or '-' }}</span></td>
+                        <td>
+                            <span class="badge bg-primary">{{ book.total_count }}</span>
+                            /
+                            <span class="badge {% if book.available_count > 0 %}bg-success{% else %}bg-danger{% endif %}">
+                                {{ book.available_count }}
+                            </span>
+                        </td>
+                        <td>{{ book.borrow_count }}</td>
+                        <td>
+                            {# 只有管理员和馆员可以编辑图书 #}
+                            {% if session.role in ['admin', 'librarian'] %}
+                            <a href="{{ url_for('book_edit', book_id=book.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            {% endif %}
+                            {# 只有管理员可以删除图书 #}
+                            {% if session.role == 'admin' %}
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteBook({{ book.id }}, '{{ book.title }}')">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                            {% endif %}
+                            {# 读者没有任何操作按钮 #}
+                            {% if session.role == 'reader' %}
+                            <span class="text-muted small">只读</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox" style="font-size: 2rem; display: block;"></i>
+                            暂无图书数据
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if pagination.has_prev %}
+        <li class="page-item"><a class="page-link" href="?page={{ pagination.prev_num }}{% if keyword %}&keyword={{ keyword }}{% endif %}{% if category %}&category={{ category }}{% endif %}">上一页</a></li>
+        {% endif %}
+        <li class="page-item active"><span class="page-link">{{ pagination.page }} / {{ pagination.pages }}</span></li>
+        {% if pagination.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ pagination.next_num }}{% if keyword %}&keyword={{ keyword }}{% endif %}{% if category %}&category={{ category }}{% endif %}">下一页</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+<script>
+function deleteBook(id, title) {
+    if (confirm(`确定要删除《${title}》吗？此操作不可恢复！`)) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/book/delete/${id}`;
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

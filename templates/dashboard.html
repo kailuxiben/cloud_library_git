@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘{% endblock %}
+
+{% block content %}
+
+{# ==================== 读者仪表盘 ==================== #}
+{% if role == 'reader' %}
+
+<!-- 欢迎区域 -->
+<div class="welcome-section">
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+            <h1><i class="bi bi-hand-index-thumb"></i> 你好，{{ session.real_name }}！</h1>
+            <p>
+                <i class="bi bi-person-badge"></i>
+                当前身份：<strong>普通读者</strong>
+                <span class="badge bg-success ms-2">📖 欢迎借阅</span>
+            </p>
+        </div>
+        <div class="text-end">
+            <small class="opacity-75">{{ now.strftime('%Y年%m月%d日 %H:%M') }}</small>
+        </div>
+    </div>
+</div>
+
+<!-- 读者统计卡片 -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="number">{{ my_borrowed }}</div>
+                    <div class="label">📚 当前借阅</div>
+                </div>
+                <div class="icon text-primary"><i class="bi bi-book"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="number {% if my_overdue > 0 %}text-danger{% endif %}">{{ my_overdue }}</div>
+                    <div class="label">⚠️ 逾期未还</div>
+                </div>
+                <div class="icon text-danger"><i class="bi bi-exclamation-triangle"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 我的借阅记录 -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card card-modern">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-clock-history"></i> 我的借阅记录
+            </div>
+            <div class="card-body">
+                {% if my_records %}
+                    <div class="table-responsive">
+                        <table class="table table-modern table-hover">
+                            <thead>
+                                <tr>
+                                    <th>图书名称</th>
+                                    <th>借阅日期</th>
+                                    <th>应还日期</th>
+                                    <th>状态</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in my_records %}
+                                <tr>
+                                    <td>{{ record.book.title }}</td>
+                                    <td>{{ record.borrow_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ record.due_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        <span class="badge {% if record.status == 'borrowed' %}bg-warning{% elif record.status == 'overdue' %}bg-danger{% else %}bg-success{% endif %}">
+                                            {{ {'borrowed':'借阅中','overdue':'逾期','returned':'已归还'}.get(record.status, record.status) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-3">
+                        <i class="bi bi-inbox" style="font-size: 1.5rem; display: block;"></i>
+                        暂无借阅记录，去图书馆借本书吧！
+                    </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 热门图书排行（读者也看） -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card card-modern">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-trophy"></i> 热门图书推荐
+            </div>
+            <div class="card-body">
+                {% if popular_books %}
+                    <ol class="list-group list-group-numbered">
+                        {% for book in popular_books %}
+                        <li class="list-group-item d-flex justify-content-between align-items-start border-0">
+                            <div class="ms-2 me-auto">
+                                <div class="fw-bold">{{ book.title }}</div>
+                                <small class="text-muted">{{ book.author }} · {{ book.category or '未分类' }}</small>
+                            </div>
+                            <span class="badge bg-primary rounded-pill">{{ book.borrow_count }}次借阅</span>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="text-muted text-center py-3">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{# ==================== 管理员/馆员仪表盘 ==================== #}
+{% else %}
+
+<!-- 欢迎区域 -->
+<div class="welcome-section">
+    <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+            <h1><i class="bi bi-hand-index-thumb"></i> 你好，{{ session.real_name }}！</h1>
+            <p>
+                <i class="bi bi-person-badge"></i>
+                当前身份：<strong>{{ {'admin':'管理员','librarian':'馆员'}.get(role, role) }}</strong>
+                {% if role == 'admin' %}
+                <span class="badge bg-danger ms-2">👑 超级管理员</span>
+                {% else %}
+                <span class="badge bg-primary ms-2">📚 图书馆员</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="text-end">
+            <small class="opacity-75">{{ now.strftime('%Y年%m月%d日 %H:%M') }}</small>
+        </div>
+    </div>
+</div>
+
+<!-- 全局统计卡片 -->
+<div class="row">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="number">{{ total_books }}</div>
+                    <div class="label">馆藏图书</div>
+                </div>
+                <div class="icon text-primary"><i class="bi bi-book"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="number">{{ total_users }}</div>
+                    <div class="label">注册读者</div>
+                </div>
+                <div class="icon text-success"><i class="bi bi-people"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="number">{{ total_borrowed }}</div>
+                    <div class="label">已借出</div>
+                </div>
+                <div class="icon text-warning"><i class="bi bi-bookmark-check"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="number {% if total_overdue > 0 %}text-danger{% endif %}">{{ total_overdue }}</div>
+                    <div class="label">逾期未还</div>
+                </div>
+                <div class="icon text-danger"><i class="bi bi-exclamation-triangle"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-clock-history"></i> 最近借阅记录
+            </div>
+            <div class="card-body" style="max-height: 350px; overflow-y: auto;">
+                {% if recent_records %}
+                    <table class="table table-modern table-sm">
+                        <thead>
+                            <tr><th>读者</th><th>图书</th><th>借阅日期</th><th>状态</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for record in recent_records %}
+                            <tr>
+                                <td>{{ record.user.real_name }}</td>
+                                <td>{{ record.book.title }}</td>
+                                <td>{{ record.borrow_date.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <span class="badge {% if record.status == 'borrowed' %}bg-warning{% elif record.status == 'overdue' %}bg-danger{% else %}bg-success{% endif %}">
+                                        {{ {'borrowed':'借阅中','overdue':'逾期','returned':'已归还'}.get(record.status, record.status) }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted text-center py-3">暂无借阅记录</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-trophy"></i> 热门图书排行
+            </div>
+            <div class="card-body" style="max-height: 350px; overflow-y: auto;">
+                {% if popular_books %}
+                    <ol class="list-group list-group-numbered">
+                        {% for book in popular_books %}
+                        <li class="list-group-item d-flex justify-content-between align-items-start border-0">
+                            <div class="ms-2 me-auto">
+                                <div class="fw-bold">{{ book.title }}</div>
+                                <small class="text-muted">{{ book.author }} · {{ book.category or '未分类' }}</small>
+                            </div>
+                            <span class="badge bg-primary rounded-pill">{{ book.borrow_count }}次</span>
+                        </li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="text-muted text-center py-3">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}导入图书{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-upload text-info"></i> 导入图书（Excel）</h2>
+<hr>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-info-circle"></i> 导入说明
+            </div>
+            <div class="card-body">
+                <p>请上传Excel文件（.xlsx或.xls），包含以下列：</p>
+                <ul>
+                    <li><strong>isbn</strong> - 必填，图书ISBN</li>
+                    <li><strong>title</strong> - 必填，书名</li>
+                    <li><strong>author</strong> - 必填，作者</li>
+                    <li><strong>publisher</strong> - 可选，出版社</li>
+                    <li><strong>category</strong> - 可选，分类</li>
+                    <li><strong>location</strong> - 可选，馆藏位置</li>
+                    <li><strong>total_count</strong> - 可选，数量（默认1）</li>
+                </ul>
+                <hr>
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">选择文件</label>
+                        <input type="file" class="form-control" name="file" accept=".xlsx,.xls" required>
+                    </div>
+                    <button type="submit" class="btn btn-gradient-primary">
+                        <i class="bi bi-upload"></i> 开始导入
+                    </button>
+                    <a href="{{ url_for('book_list') }}" class="btn btn-secondary">取消</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-header bg-secondary text-white">
+                <i class="bi bi-file-excel"></i> 示例数据
+            </div>
+            <div class="card-body">
+                <table class="table table-sm table-bordered">
+                    <thead>
+                        <tr><th>isbn</th><th>title</th><th>author</th><th>category</th><th>total_count</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>978-7-111-12345-6</td><td>Python编程</td><td>Eric</td><td>计算机</td><td>3</td></tr>
+                        <tr><td>978-7-121-34567-8</td><td>Java核心技术</td><td>Cay</td><td>计算机</td><td>2</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

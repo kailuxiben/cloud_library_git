@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}个人信息{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2><i class="bi bi-person"></i> 个人信息</h2>
+    <a href="{{ url_for('profile_edit') }}" class="btn btn-primary">
+        <i class="bi bi-pencil"></i> 编辑资料
+    </a>
+</div>
+<hr>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td style="width:120px;font-weight:600;color:#555;">用户名</td>
+                        <td>{{ user.username }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;color:#555;">姓名</td>
+                        <td>{{ user.real_name }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;color:#555;">性别</td>
+                        <td>{{ user.gender or '未设置' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;color:#555;">学号</td>
+                        <td>{{ user.student_id or '未设置' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;color:#555;">学院</td>
+                        <td>{{ user.college or '未设置' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;color:#555;">专业</td>
+                        <td>{{ user.major or '未设置' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;color:#555;">年级</td>
+                        <td>{{ user.grade or '未设置' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;color:#555;">生日</td>
+                        <td>{{ user.birthday or '未设置' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;color:#555;">手机号</td>
+                        <td>{{ user.phone or '未设置' }}</td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;color:#555;">身份</td>
+                        <td>
+                            <span class="badge {% if user.role == 'admin' %}bg-danger{% elif user.role == 'librarian' %}bg-primary{% else %}bg-success{% endif %}">
+                                {{ {'admin':'管理员','librarian':'馆员','reader':'读者'}.get(user.role, user.role) }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="font-weight:600;color:#555;">注册时间</td>
+                        <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') if user.created_at else '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-header bg-info text-white">📌 温馨提示</div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li>姓名、学号、生日用于找回密码</li>
+                    <li>请确保个人信息准确无误</li>
+                    <li>修改信息后点击"编辑资料"</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

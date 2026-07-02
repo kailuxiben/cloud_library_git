@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}添加图书{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-plus-circle text-primary"></i> 添加图书</h2>
+<hr>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">ISBN <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="isbn" placeholder="978-7-111-12345-6" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">书名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="title" placeholder="请输入书名" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">作者 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="author" placeholder="请输入作者" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">出版社</label>
+                        <input type="text" class="form-control" name="publisher" placeholder="请输入出版社">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">分类</label>
+                            <input type="text" class="form-control" name="category" placeholder="如：计算机、文学">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">馆藏位置</label>
+                            <input type="text" class="form-control" name="location" placeholder="如：A区3楼">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">数量</label>
+                        <input type="number" class="form-control" name="total_count" value="1" min="1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">简介</label>
+                        <textarea class="form-control" name="description" rows="3" placeholder="请输入图书简介"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-gradient-primary">
+                        <i class="bi bi-check-circle"></i> 保存
+                    </button>
+                    <a href="{{ url_for('book_list') }}" class="btn btn-secondary">取消</a>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-info-circle"></i> 温馨提示
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li>ISBN号为图书唯一标识，不可重复</li>
+                    <li>带 <span class="text-danger">*</span> 的为必填项</li>
+                    <li>添加后可在图书列表中查看</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

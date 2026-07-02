@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}统计分析{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-graph-up text-primary"></i> 统计分析</h2>
+<hr>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card text-center bg-primary text-white">
+            <div class="number">{{ today_borrow }}</div>
+            <div class="label">今日借出</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center bg-success text-white">
+            <div class="number">{{ today_return }}</div>
+            <div class="label">今日归还</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center bg-info text-white">
+            <div class="number">{{ month_borrow }}</div>
+            <div class="label">本月借出</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card text-center bg-warning text-dark">
+            <div class="number">{{ book_ranking|length }}</div>
+            <div class="label">图书种类</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-pie-chart"></i> 分类统计
+            </div>
+            <div class="card-body">
+                <table class="table table-modern">
+                    <thead>
+                        <tr><th>分类</th><th>数量</th><th>借阅次数</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in category_stats %}
+                        <tr>
+                            <td>{{ stat.category or '未分类' }}</td>
+                            <td>{{ stat.count }}</td>
+                            <td>{{ stat.borrow_total or 0 }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="text-muted text-center">暂无数据</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-header bg-warning text-dark">
+                <i class="bi bi-trophy"></i> 读者借阅排行
+            </div>
+            <div class="card-body">
+                <ol class="list-group list-group-numbered">
+                    {% for reader in reader_ranking %}
+                    <li class="list-group-item d-flex justify-content-between align-items-start border-0">
+                        <div class="ms-2 me-auto">{{ reader.real_name }}</div>
+                        <span class="badge bg-primary rounded-pill">{{ reader.borrow_times }}次</span>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-muted text-center">暂无数据</li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card card-modern">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-bar-chart"></i> 热门图书排行
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-modern">
+                        <thead>
+                            <tr><th>#</th><th>书名</th><th>作者</th><th>分类</th><th>借阅次数</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for book in book_ranking %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ book.title }}</td>
+                                <td>{{ book.author }}</td>
+                                <td>{{ book.category or '-' }}</td>
+                                <td><span class="badge bg-primary">{{ book.borrow_count }}</span></td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="5" class="text-muted text-center">暂无数据</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

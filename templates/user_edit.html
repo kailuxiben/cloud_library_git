@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}编辑读者{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-pencil text-warning"></i> 编辑读者信息</h2>
+<hr>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card card-modern">
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">用户名</label>
+                        <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                        <small class="text-muted">用户名不可修改</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">姓名 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="real_name" value="{{ user.real_name }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">性别</label>
+                        <select class="form-select" name="gender">
+                            <option value="">请选择</option>
+                            <option value="男" {% if user.gender == '男' %}selected{% endif %}>男</option>
+                            <option value="女" {% if user.gender == '女' %}selected{% endif %}>女</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">学号</label>
+                        <input type="text" class="form-control" name="student_id" value="{{ user.student_id or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">学院</label>
+                        <input type="text" class="form-control" name="college" value="{{ user.college or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">专业</label>
+                        <input type="text" class="form-control" name="major" value="{{ user.major or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">年级</label>
+                        <input type="text" class="form-control" name="grade" value="{{ user.grade or '' }}">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">生日</label>
+                        <input type="date" class="form-control" name="birthday" value="{{ user.birthday or '' }}">
+                        <small class="text-muted">用于找回密码验证</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">手机号</label>
+                        <input type="text" class="form-control" name="phone" value="{{ user.phone or '' }}">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">状态</label>
+                            <select class="form-select" name="status">
+                                <option value="active" {% if user.status == 'active' %}selected{% endif %}>正常</option>
+                                <option value="frozen" {% if user.status == 'frozen' %}selected{% endif %}>冻结</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-bold">最大借阅数</label>
+                            <input type="number" class="form-control" name="max_borrow" value="{{ user.max_borrow }}" min="1" max="20">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-gradient-primary">
+                        <i class="bi bi-check-circle"></i> 保存
+                    </button>
+                    <a href="{{ url_for('user_list') }}" class="btn btn-secondary">取消</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
